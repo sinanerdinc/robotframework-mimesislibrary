@@ -9,6 +9,7 @@ build/
 .ruff_cache/
 *.egg
 MANIFEST
+tmp/
 
 # Robot Framework outputs
 output.xml
