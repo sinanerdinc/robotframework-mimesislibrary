@@ -114,7 +114,7 @@ Fake MAC Address Has Six Octets
 Fake HTTP Method Is Valid
     [Documentation]    Verify Fake HTTP Method returns a known HTTP verb.
     ${method}=    Fake HTTP Method
-    Should Be True    '${method}' in ['GET','POST','PUT','DELETE','PATCH','HEAD','OPTIONS']
+    Should Be True    '${method}' in ['GET','POST','PUT','DELETE','PATCH','HEAD','OPTIONS','CONNECT','TRACE']
 
 # ---------------------------------------------------------------------------
 # Code

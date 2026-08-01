@@ -145,7 +145,7 @@ class TestInternetKeywords:
 
     def test_fake_http_method_valid(self, lib):
         method = lib.fake_http_method()
-        assert method in {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
+        assert method in {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "CONNECT", "TRACE"}
 
     def test_fake_port_in_range(self, lib):
         port = lib.fake_port()
