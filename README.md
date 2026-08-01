@@ -103,7 +103,7 @@ Reproducible Test
 Generate the full keyword reference in HTML format:
 
 ```bash
-python -m robot.libdoc MimesisLibrary docs/MimesisLibrary.html
+python -m robot.libdoc MimesisLibrary docs/index.html
 ```
 
 ## Development Setup

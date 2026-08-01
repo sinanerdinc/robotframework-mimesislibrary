@@ -64,10 +64,10 @@ jobs:
       - name: Generate HTML documentation
         run: |
           mkdir -p docs
-          python -m robot.libdoc MimesisLibrary docs/MimesisLibrary.html
+          python -m robot.libdoc MimesisLibrary docs/index.html
 
       - name: Upload documentation artifact
         uses: actions/upload-artifact@v4
         with:
           name: keyword-docs
-          path: docs/MimesisLibrary.html
+          path: docs/index.html

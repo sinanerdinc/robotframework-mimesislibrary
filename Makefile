@@ -33,8 +33,8 @@ typecheck: ## Type-check source code with mypy
 
 docs: ## Generate HTML keyword documentation with libdoc
 	mkdir -p docs
-	$(LIBDOC) MimesisLibrary docs/MimesisLibrary.html
-	@echo "Documentation generated at docs/MimesisLibrary.html"
+	$(LIBDOC) MimesisLibrary docs/index.html
+	@echo "Documentation generated at docs/index.html"
 
 clean: ## Remove build artifacts and caches
 	rm -rf dist/ build/ *.egg-info/ .pytest_cache/ .mypy_cache/ .ruff_cache/
