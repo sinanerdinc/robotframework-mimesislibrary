@@ -98,9 +98,12 @@ Reproducible Test
     ${name}=    Fake First Name    # Always returns the same value
 ```
 
-## HTML Documentation
+## Documentation
 
-Generate the full keyword reference in HTML format:
+Full keyword documentation is available online:
+👉 **[https://robotframework-mimesislibrary.sinanerdinc.com/](https://robotframework-mimesislibrary.sinanerdinc.com/)**
+
+You can also generate the full keyword reference HTML locally:
 
 ```bash
 python -m robot.libdoc MimesisLibrary docs/index.html
