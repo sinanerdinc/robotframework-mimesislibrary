@@ -39,6 +39,7 @@ classifiers = [
 dependencies = [
     "mimesis>=18.0",
     "robotframework>=5.0",
+    "typing-extensions>=4.0",
 ]
 
 [project.optional-dependencies]
