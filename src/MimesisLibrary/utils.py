@@ -4,21 +4,11 @@ from __future__ import annotations
 
 from mimesis import (
     Address,
-    Code,
-    Cryptographic,
     Datetime,
-    Development,
     Finance,
     Food,
-    Hardware,
-    Internet,
-    Numeric,
-    Path,
-    Payment,
     Person,
-    Science,
     Text,
-    Transport,
 )
 from mimesis.locales import Locale
 

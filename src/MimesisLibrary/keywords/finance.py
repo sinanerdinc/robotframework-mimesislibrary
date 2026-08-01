@@ -16,8 +16,9 @@ class FinanceKeywords:
 
     def _get_finance(self, locale: str | None) -> Finance:
         """Return a Finance provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Finance(locale=resolve_locale(locale), seed=self._seed)
+            return Finance(locale=resolve_locale(locale), seed=seed)
         return self._finance  # type: ignore[attr-defined]
 
     def fake_bank_account(self, locale: str | None = None) -> str:
@@ -42,7 +43,7 @@ class FinanceKeywords:
         Examples:
         | ${currency}= | Fake Currency Name |
         """
-        return self._get_finance(locale).currency_name()
+        return self._get_finance(locale).currency_symbol()
 
     def fake_currency_code(self, locale: str | None = None) -> str:
         """Return a randomly selected ISO 4217 currency code.

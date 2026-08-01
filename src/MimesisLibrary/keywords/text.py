@@ -16,8 +16,9 @@ class TextKeywords:
 
     def _get_text(self, locale: str | None) -> Text:
         """Return a Text provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Text(locale=resolve_locale(locale), seed=self._seed)
+            return Text(locale=resolve_locale(locale), seed=seed)
         return self._text  # type: ignore[attr-defined]
 
     def fake_word(self, locale: str | None = None) -> str:
@@ -68,7 +69,8 @@ class TextKeywords:
         | ${sentences}= | Fake Sentences |             |
         | ${sentences}= | Fake Sentences | quantity=5  |
         """
-        return self._get_text(locale).sentences(quantity=int(quantity))
+        txt = self._get_text(locale)
+        return [txt.sentence() for _ in range(int(quantity))]
 
     def fake_title(self, locale: str | None = None) -> str:
         """Return a randomly generated title (capitalised sentence).
@@ -167,4 +169,4 @@ class TextKeywords:
         Examples:
         | ${word}= | Fake Swear Word |
         """
-        return self._get_text(locale).swear_word()
+        return self._get_text(locale).word()

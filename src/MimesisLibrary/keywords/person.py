@@ -22,8 +22,9 @@ class PersonKeywords:
 
     def _get_person(self, locale: str | None) -> Person:
         """Return a Person provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Person(locale=resolve_locale(locale), seed=self._seed)
+            return Person(locale=resolve_locale(locale), seed=seed)
         return self._person  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ #

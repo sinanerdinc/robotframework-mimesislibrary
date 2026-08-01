@@ -16,8 +16,9 @@ class FoodKeywords:
 
     def _get_food(self, locale: str | None) -> Food:
         """Return a Food provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Food(locale=resolve_locale(locale), seed=self._seed)
+            return Food(locale=resolve_locale(locale), seed=seed)
         return self._food  # type: ignore[attr-defined]
 
     def fake_dish(self, locale: str | None = None) -> str:
@@ -75,4 +76,4 @@ class FoodKeywords:
         Examples:
         | ${spice}= | Fake Spice |
         """
-        return self._get_food(locale).spice()
+        return self._get_food(locale).spices()

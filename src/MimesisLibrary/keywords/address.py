@@ -16,8 +16,9 @@ class AddressKeywords:
 
     def _get_address(self, locale: str | None) -> Address:
         """Return an Address provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Address(locale=resolve_locale(locale), seed=self._seed)
+            return Address(locale=resolve_locale(locale), seed=seed)
         return self._address  # type: ignore[attr-defined]
 
     def fake_city(self, locale: str | None = None) -> str:

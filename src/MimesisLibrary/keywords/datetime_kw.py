@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import datetime as dt
-
 from mimesis import Datetime
 
 from MimesisLibrary.utils import resolve_locale
@@ -19,8 +17,9 @@ class DatetimeKeywords:
 
     def _get_datetime(self, locale: str | None) -> Datetime:
         """Return a Datetime provider, using per-call locale if given."""
+        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Datetime(locale=resolve_locale(locale), seed=self._seed)
+            return Datetime(locale=resolve_locale(locale), seed=seed)
         return self._datetime  # type: ignore[attr-defined]
 
     def fake_date(self, start: int = 1970, end: int = 2025) -> str:
