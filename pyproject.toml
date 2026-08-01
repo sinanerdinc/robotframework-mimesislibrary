@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "robotframework-mimesislibrary"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Robot Framework keyword library wrapper for the Mimesis fake data generator"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -56,6 +56,9 @@ Homepage = "https://github.com/your-org/robotframework-mimesislibrary"
 Repository = "https://github.com/your-org/robotframework-mimesislibrary"
 "Bug Tracker" = "https://github.com/your-org/robotframework-mimesislibrary/issues"
 Documentation = "https://robotframework-mimesislibrary.sinanerdinc.com/"
+
+[tool.hatch.version]
+source = "vcs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/MimesisLibrary"]
