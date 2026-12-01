@@ -47,7 +47,7 @@ class PathKeywords:
         Examples:
         | ${users}= | Fake Users Path |
         """
-        return self._path.users()  # type: ignore[attr-defined]
+        return self._path.users_folder()  # type: ignore[attr-defined]
 
     def fake_project_dir(self) -> str:
         """Return a randomly generated project directory path.

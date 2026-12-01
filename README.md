@@ -56,21 +56,21 @@ Library    MimesisLibrary    locale=EN    seed=42
 
 | Category | Example Keywords |
 |----------|-----------------|
-| **Person** | `Fake First Name`, `Fake Full Name`, `Fake Email`, `Fake Password` |
-| **Address** | `Fake City`, `Fake Country`, `Fake Street Name`, `Fake Zip Code` |
-| **Internet** | `Fake IPv4`, `Fake URL`, `Fake MAC Address`, `Fake User Agent` |
+| **Person** | `Fake First Name`, `Fake Full Name`, `Fake Email`, `Fake Password`, `Fake Birthdate`, `Fake Identifier` |
+| **Address** | `Fake City`, `Fake Country`, `Fake Street Name`, `Fake Zip Code`, `Fake Postal Code`, `Fake Default Country` |
+| **Internet** | `Fake IPv4`, `Fake IPv4 CIDR`, `Fake Cloud Region`, `Fake URL`, `Fake URI`, `Fake Query String`, `Fake Top Level Domain`, `Fake MAC Address`, `Fake User Agent` |
 | **Code** | `Fake EAN`, `Fake IMEI`, `Fake ISBN`, `Fake UUID` |
-| **Cryptographic** | `Fake UUID`, `Fake Token Hex`, `Fake MD5`, `Fake SHA256` |
-| **Datetime** | `Fake Date`, `Fake Time`, `Fake Datetime`, `Fake Timezone` |
-| **Finance** | `Fake Bank Account`, `Fake Currency Code`, `Fake Cryptocurrency` |
-| **Payment** | `Fake Credit Card Number`, `Fake CVV` |
+| **Cryptographic** | `Fake UUID`, `Fake Token Hex`, `Fake JWT`, `Fake API Key`, `Fake Hash`, `Fake Mnemonic Phrase` |
+| **Datetime** | `Fake Date`, `Fake Time`, `Fake Datetime`, `Fake Past Date`, `Fake Future Datetime`, `Fake Duration`, `Fake Formatted Date`, `Fake Timestamp` |
+| **Finance** | `Fake Bank Account`, `Fake Currency Code`, `Fake Company`, `Fake Price In BTC`, `Fake Cryptocurrency Symbol` |
+| **Payment** | `Fake Credit Card Number`, `Fake CVV`, `Fake CID`, `Fake Credit Card Owner` |
 | **Food** | `Fake Dish`, `Fake Drink`, `Fake Fruit`, `Fake Vegetable` |
-| **Text** | `Fake Word`, `Fake Sentence`, `Fake Color`, `Fake Quote` |
-| **Numeric** | `Fake Integer`, `Fake Float` |
-| **Hardware** | `Fake CPU`, `Fake GPU`, `Fake RAM Size` |
-| **Transport** | `Fake Car`, `Fake VIN`, `Fake Airplane` |
-| **Development** | `Fake Programming Language`, `Fake OS`, `Fake License` |
-| **Science** | `Fake Chemical Element`, `Fake Measure Unit` |
+| **Text** | `Fake Word`, `Fake Sentence`, `Fake Color`, `Fake Quote`, `Fake Level` |
+| **Numeric** | `Fake Integer`, `Fake Float`, `Fake Matrix`, `Fake Increment` |
+| **Hardware** | `Fake CPU`, `Fake GPU`, `Fake RAM Size`, `Fake Generation` |
+| **Transport** | `Fake Car`, `Fake Vehicle Registration Code`, `Fake Airplane` |
+| **Development** | `Fake Programming Language`, `Fake OS`, `Fake License`, `Fake Stage` |
+| **Science** | `Fake Chemical Element`, `Fake DNA Sequence`, `Fake RNA Sequence` |
 | **Path** | `Fake Root Path`, `Fake Project Dir` |
 
 ## Supported Locales

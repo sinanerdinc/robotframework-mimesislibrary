@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from mimesis import Text
 
-from MimesisLibrary.utils import resolve_locale
+from MimesisLibrary.utils import get_cached_provider
 
 
 class TextKeywords:
@@ -16,9 +16,8 @@ class TextKeywords:
 
     def _get_text(self, locale: str | None) -> Text:
         """Return a Text provider, using per-call locale if given."""
-        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Text(locale=resolve_locale(locale), seed=seed)
+            return get_cached_provider(self, Text, locale)
         return self._text  # type: ignore[attr-defined]
 
     def fake_word(self, locale: str | None = None) -> str:
@@ -72,14 +71,14 @@ class TextKeywords:
         txt = self._get_text(locale)
         return [txt.sentence() for _ in range(int(quantity))]
 
-    def fake_title(self, locale: str | None = None) -> str:
-        """Return a randomly generated title (capitalised sentence).
+    def fake_text_title(self, locale: str | None = None) -> str:
+        """Return a randomly generated text title (capitalised sentence).
 
         :param locale: Optional locale code override.
         :returns: A title string.
 
         Examples:
-        | ${title}= | Fake Title |
+        | ${title}= | Fake Text Title |
         """
         return self._get_text(locale).title()
 
@@ -160,13 +159,14 @@ class TextKeywords:
         """
         return self._get_text(locale).alphabet()
 
-    def fake_swear_word(self, locale: str | None = None) -> str:
-        """Return a randomly selected swear word.
+    def fake_level(self, locale: str | None = None) -> str:
+        """Return a randomly selected word describing a level (e.g. ``"critical"``).
 
         :param locale: Optional locale code override.
-        :returns: A swear word string.
+        :returns: A level word.
 
         Examples:
-        | ${word}= | Fake Swear Word |
+        | ${level}= | Fake Level |           |
+        | ${level}= | Fake Level | locale=TR |
         """
-        return self._get_text(locale).word()
+        return self._get_text(locale).level()

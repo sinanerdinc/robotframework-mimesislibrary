@@ -138,6 +138,9 @@ class MimesisLibrary(
         self._locale = resolve_locale(locale)
         self._seed = int(seed) if seed is not None else None
 
+        # Per-call locale providers are cached so a seeded RNG keeps advancing
+        self._locale_providers: dict = {}
+
         # Locale-dependent providers — share the library default locale
         self._person = Person(locale=self._locale, seed=self._seed)
         self._address = Address(locale=self._locale, seed=self._seed)
@@ -184,6 +187,7 @@ class MimesisLibrary(
         | Set Seed    42
         """
         self._seed = int(seed)
+        self._locale_providers.clear()
 
         # Reinitialise locale-dependent providers with the new seed
         self._person = Person(locale=self._locale, seed=self._seed)

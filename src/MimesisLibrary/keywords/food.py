@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from mimesis import Food
 
-from MimesisLibrary.utils import resolve_locale
+from MimesisLibrary.utils import get_cached_provider
 
 
 class FoodKeywords:
@@ -16,9 +16,8 @@ class FoodKeywords:
 
     def _get_food(self, locale: str | None) -> Food:
         """Return a Food provider, using per-call locale if given."""
-        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Food(locale=resolve_locale(locale), seed=seed)
+            return get_cached_provider(self, Food, locale)
         return self._food  # type: ignore[attr-defined]
 
     def fake_dish(self, locale: str | None = None) -> str:

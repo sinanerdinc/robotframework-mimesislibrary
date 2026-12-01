@@ -78,3 +78,13 @@ class DevelopmentKeywords:
         | ${calver}= | Fake Calver |
         """
         return self._development.calver()  # type: ignore[attr-defined]
+
+    def fake_stage(self) -> str:
+        """Return a randomly selected software development stage.
+
+        :returns: A stage name (e.g. ``"Alpha"``, ``"Pre-alpha"``).
+
+        Examples:
+        | ${stage}= | Fake Stage |
+        """
+        return self._development.stage()  # type: ignore[attr-defined]

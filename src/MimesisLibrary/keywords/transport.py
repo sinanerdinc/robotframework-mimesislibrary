@@ -29,13 +29,13 @@ class TransportKeywords:
         """
         return self._transport.manufacturer()  # type: ignore[attr-defined]
 
-    def fake_vin(self) -> str:
-        """Return a randomly generated Vehicle Identification Number (VIN).
+    def fake_vehicle_registration_code(self) -> str:
+        """Return a randomly generated vehicle registration (country) code.
 
-        :returns: A 17-character VIN string.
+        :returns: A short registration code string (e.g. ``"TR"``, ``"D"``).
 
         Examples:
-        | ${vin}= | Fake VIN |
+        | ${code}= | Fake Vehicle Registration Code |
         """
         return self._transport.vehicle_registration_code()  # type: ignore[attr-defined]
 

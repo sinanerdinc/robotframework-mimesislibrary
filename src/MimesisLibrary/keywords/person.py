@@ -5,7 +5,7 @@ from __future__ import annotations
 from mimesis import Person
 from mimesis.enums import Gender
 
-from MimesisLibrary.utils import resolve_locale
+from MimesisLibrary.utils import get_cached_provider
 
 
 class PersonKeywords:
@@ -22,9 +22,8 @@ class PersonKeywords:
 
     def _get_person(self, locale: str | None) -> Person:
         """Return a Person provider, using per-call locale if given."""
-        seed = getattr(self, "_seed", None)
         if locale is not None:
-            return Person(locale=resolve_locale(locale), seed=seed)
+            return get_cached_provider(self, Person, locale)
         return self._person  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ #
@@ -102,7 +101,7 @@ class PersonKeywords:
         """Return a randomly generated password.
 
         :param length: Desired password length (default: 16).
-        :param hashed: When ``True`` returns an MD5-hashed password.
+        :param hashed: When ``True`` returns a SHA-256 hex digest of the password.
         :returns: A password string.
 
         Examples:
@@ -123,22 +122,23 @@ class PersonKeywords:
         | ${age}= | Fake Age |              |
         | ${age}= | Fake Age | maximum=25   |
         """
-        # mimesis.Numeric is used since Person.age() was removed in mimesis 21.x
-        from mimesis import Numeric
-        _n = Numeric(seed=self._seed)  # type: ignore[attr-defined]
-        return _n.integer_number(start=int(minimum), end=int(maximum))
+        # Person has no age(); the shared Numeric provider keeps the seeded RNG advancing
+        return self._numeric.integer_number(start=int(minimum), end=int(maximum))  # type: ignore[attr-defined]
 
-    def fake_phone_number(self, locale: str | None = None) -> str:
+    def fake_phone_number(self, locale: str | None = None, e164: bool = False) -> str:
         """Return a randomly generated phone number.
 
         :param locale: Optional locale code override.
+        :param e164: When ``True`` returns the number in E.164 format
+                     (e.g. ``"+908724467008"``).
         :returns: A phone number string.
 
         Examples:
         | ${phone}= | Fake Phone Number |           |
         | ${phone}= | Fake Phone Number | locale=TR |
+        | ${phone}= | Fake Phone Number | locale=TR | e164=True |
         """
-        return self._get_person(locale).telephone()
+        return self._get_person(locale).phone_number(e164=bool(e164))
 
     def fake_gender(self, locale: str | None = None) -> str:
         """Return a randomly selected gender label.
@@ -210,29 +210,24 @@ class PersonKeywords:
         """
         return self._get_person(locale).language()
 
-    def fake_political_views(self, locale: str | None = None) -> str:
-        """Return a randomly selected political-views label.
+    def fake_patronymic(
+        self, locale: str | None = None, gender: str | None = None
+    ) -> str | None:
+        """Return a randomly generated patronymic.
+
+        Only some locales (e.g. ``RU``, ``UK``, ``KK``) provide patronymics;
+        for all others ``None`` is returned.
 
         :param locale: Optional locale code override.
-        :returns: A political-views string.
+        :param gender: Optional gender filter — ``"MALE"`` or ``"FEMALE"``.
+        :returns: A patronymic string, or ``None`` if the locale has none.
 
         Examples:
-        | ${views}= | Fake Political Views |
+        | ${patronymic}= | Fake Patronymic | locale=RU          |
+        | ${patronymic}= | Fake Patronymic | locale=RU | gender=FEMALE |
         """
-        # political_views was removed in mimesis 21.x; return occupation as substitute
-        return self._get_person(locale).occupation()
-
-    def fake_worldview(self, locale: str | None = None) -> str:
-        """Return a randomly selected worldview / religion label.
-
-        :param locale: Optional locale code override.
-        :returns: A worldview string.
-
-        Examples:
-        | ${view}= | Fake Worldview |
-        """
-        # worldview was removed in mimesis 21.x; return nationality as substitute
-        return self._get_person(locale).nationality()
+        gender_enum = Gender[gender.upper()] if gender else None
+        return self._get_person(locale).patronymic(gender=gender_enum)
 
     def fake_title(self, locale: str | None = None, gender: str | None = None) -> str:
         """Return a randomly selected honorific title.
@@ -251,7 +246,7 @@ class PersonKeywords:
     def fake_height(self) -> str:
         """Return a randomly generated height in metres.
 
-        :returns: A height string (e.g. ``"1.75m"``).
+        :returns: A height string in metres (e.g. ``"1.75"``).
 
         Examples:
         | ${height}= | Fake Height |
@@ -277,3 +272,50 @@ class PersonKeywords:
         | ${blood}= | Fake Blood Type |
         """
         return self._person.blood_type()  # type: ignore[attr-defined]
+
+    def fake_birthdate(self, min_year: int = 1980, max_year: int = 2023) -> str:
+        """Return a randomly generated birthdate as an ISO 8601 date string.
+
+        :param min_year: Earliest birth year (default: 1980).
+        :param max_year: Latest birth year (default: 2023).
+        :returns: A date string in ``YYYY-MM-DD`` format.
+
+        Examples:
+        | ${birthdate}= | Fake Birthdate |                       |
+        | ${birthdate}= | Fake Birthdate | min_year=1990 | max_year=2000 |
+        """
+        return self._person.birthdate(  # type: ignore[attr-defined]
+            min_year=int(min_year), max_year=int(max_year)
+        ).isoformat()
+
+    def fake_gender_code(self) -> int:
+        """Return a randomly generated ISO/IEC 5218 gender code.
+
+        :returns: An integer code: ``0`` (not known), ``1`` (male), ``2`` (female) or ``9``.
+
+        Examples:
+        | ${code}= | Fake Gender Code |
+        """
+        return self._person.gender_code()  # type: ignore[attr-defined]
+
+    def fake_gender_symbol(self) -> str:
+        """Return a randomly selected gender symbol.
+
+        :returns: A gender symbol string (e.g. ``"♂"``).
+
+        Examples:
+        | ${symbol}= | Fake Gender Symbol |
+        """
+        return self._person.gender_symbol()  # type: ignore[attr-defined]
+
+    def fake_identifier(self, mask: str = "##-##/##") -> str:
+        """Return a randomly generated identifier built from a mask.
+
+        :param mask: Digit mask — ``"#"`` is replaced with a random digit (default: ``"##-##/##"``).
+        :returns: An identifier string.
+
+        Examples:
+        | ${id}= | Fake Identifier |                 |
+        | ${id}= | Fake Identifier | mask=###-#      |
+        """
+        return self._person.identifier(mask=mask)  # type: ignore[attr-defined]

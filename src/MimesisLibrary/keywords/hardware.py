@@ -47,7 +47,7 @@ class HardwareKeywords:
         Examples:
         | ${gpu}= | Fake GPU |
         """
-        return self._hardware.gpu()  # type: ignore[attr-defined]
+        return self._hardware.graphics()  # type: ignore[attr-defined]
 
     def fake_ram_size(self) -> str:
         """Return a randomly selected RAM capacity string.
@@ -109,16 +109,6 @@ class HardwareKeywords:
         """
         return self._hardware.phone_model()  # type: ignore[attr-defined]
 
-    def fake_graphics_processor(self) -> str:
-        """Return a randomly selected graphics processor model.
-
-        :returns: A GPU model string.
-
-        Examples:
-        | ${gpu}= | Fake Graphics Processor |
-        """
-        return self._hardware.graphics()  # type: ignore[attr-defined]
-
     def fake_manufacturer(self) -> str:
         """Return a randomly selected hardware manufacturer name.
 
@@ -128,3 +118,13 @@ class HardwareKeywords:
         | ${mfr}= | Fake Manufacturer |
         """
         return self._hardware.manufacturer()  # type: ignore[attr-defined]
+
+    def fake_generation(self) -> str:
+        """Return a randomly selected hardware generation label.
+
+        :returns: A generation string (e.g. ``"5th Generation"``).
+
+        Examples:
+        | ${gen}= | Fake Generation |
+        """
+        return self._hardware.generation()  # type: ignore[attr-defined]

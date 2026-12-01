@@ -16,13 +16,13 @@ class PaymentKeywords:
     def fake_credit_card_number(self, card_type: str = "VISA") -> str:
         """Return a randomly generated credit card number.
 
-        :param card_type: Card network type — ``"VISA"`` (default), ``"MASTERCARD"``,
-                          ``"AMEX"``, ``"DISCOVER"``.
+        :param card_type: Card network type — ``"VISA"`` (default), ``"MASTER_CARD"``
+                          or ``"AMERICAN_EXPRESS"``.
         :returns: A credit card number string (digits only, no spaces).
 
         Examples:
         | ${cc}= | Fake Credit Card Number |                          |
-        | ${cc}= | Fake Credit Card Number | card_type=MASTERCARD     |
+        | ${cc}= | Fake Credit Card Number | card_type=MASTER_CARD    |
         """
         from mimesis.enums import CardType
 
@@ -38,7 +38,7 @@ class PaymentKeywords:
 
         :param minimum: Minimum expiration year (default: 2024).
         :param maximum: Maximum expiration year (default: 2030).
-        :returns: An expiration date string in ``MM/YY`` format.
+        :returns: An expiration date string in ``MM/YYYY`` format.
 
         Examples:
         | ${exp}= | Fake Credit Card Expiration Date |
@@ -87,12 +87,27 @@ class PaymentKeywords:
         """
         return self._payment.ethereum_address()  # type: ignore[attr-defined]
 
-    def fake_paypal_url(self) -> str:
-        """Return a randomly generated PayPal payment URL.
+    def fake_cid(self) -> str:
+        """Return a randomly generated CID (card identification number).
 
-        :returns: A PayPal URL string.
+        :returns: A CID string.
 
         Examples:
-        | ${paypal}= | Fake PayPal URL |
+        | ${cid}= | Fake CID |
         """
-        return self._payment.paypal()  # type: ignore[attr-defined]
+        return self._payment.cid()  # type: ignore[attr-defined]
+
+    def fake_credit_card_owner(self, gender: str | None = None) -> dict:
+        """Return a randomly generated credit card owner with card details.
+
+        :param gender: Optional gender filter — ``"MALE"`` or ``"FEMALE"``.
+        :returns: A dictionary with ``credit_card``, ``expiration_date`` and ``owner`` keys.
+
+        Examples:
+        | ${owner}= | Fake Credit Card Owner |                |
+        | ${owner}= | Fake Credit Card Owner | gender=FEMALE  |
+        """
+        from mimesis.enums import Gender
+
+        gender_enum = Gender[gender.upper()] if gender else None
+        return self._payment.credit_card_owner(gender=gender_enum)  # type: ignore[attr-defined]

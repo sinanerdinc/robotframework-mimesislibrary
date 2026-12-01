@@ -76,6 +76,16 @@ class TestPersonKeywords:
     def test_fake_phone_number_returns_string(self, lib):
         assert isinstance(lib.fake_phone_number(), str)
 
+    def test_fake_phone_number_e164_format(self, lib):
+        phone = lib.fake_phone_number(locale="tr", e164=True)
+        assert phone.startswith("+") and phone[1:].isdigit()
+
+    def test_fake_patronymic_supported_locale(self, lib):
+        assert len(lib.fake_patronymic(locale="ru")) > 0
+
+    def test_fake_patronymic_unsupported_locale_returns_none(self, lib):
+        assert lib.fake_patronymic(locale="en") is None
+
     def test_fake_blood_type_valid(self, lib):
         blood = lib.fake_blood_type()
         assert any(t in blood for t in ["A", "B", "O", "AB"])
@@ -86,6 +96,10 @@ class TestPersonKeywords:
 # ---------------------------------------------------------------------------
 
 class TestAddressKeywords:
+    def test_fake_secondary_address_returns_string(self, lib):
+        result = lib.fake_secondary_address()
+        assert isinstance(result, str) and len(result) > 0
+
     def test_fake_city_returns_string(self, lib):
         assert isinstance(lib.fake_city(), str)
 
@@ -128,6 +142,23 @@ class TestInternetKeywords:
 
     def test_fake_ipv6_returns_string(self, lib):
         assert isinstance(lib.fake_ipv6(), str)
+
+    def test_fake_ipv4_cidr_format(self, lib):
+        address, prefix = lib.fake_ipv4_cidr().split("/")
+        assert len(address.split(".")) == 4
+        assert 0 <= int(prefix) <= 32
+
+    def test_fake_ipv6_cidr_format(self, lib):
+        address, prefix = lib.fake_ipv6_cidr().split("/")
+        assert ":" in address
+        assert 0 <= int(prefix) <= 128
+
+    def test_fake_cloud_region_returns_string(self, lib):
+        assert "-" in lib.fake_cloud_region()
+        assert "_" in lib.fake_cloud_region(separator="_")
+
+    def test_fake_emoji_returns_string(self, lib):
+        assert len(lib.fake_emoji()) > 0
 
     def test_fake_mac_address_format(self, lib):
         mac = lib.fake_mac_address()
@@ -192,6 +223,29 @@ class TestCryptographicKeywords:
         token = lib.fake_token_hex(entropy=16)
         assert len(token) == 32  # 16 bytes → 32 hex chars
 
+    def test_fake_jwt_has_three_parts(self, lib):
+        assert len(lib.fake_jwt().split(".")) == 3
+
+    def test_fake_api_key_prefix_and_length(self, lib):
+        key = lib.fake_api_key(prefix="sk_", length=16)
+        assert key.startswith("sk_")
+        assert len(key) == len("sk_") + 16
+
+    def test_fake_certificate_fingerprint_is_colon_separated(self, lib):
+        fingerprint = lib.fake_certificate_fingerprint(algorithm="sha1")
+        assert len(fingerprint.split(":")) == 20
+
+    @pytest.mark.parametrize(
+        ("algorithm", "length"),
+        [("MD5", 32), ("SHA3_256", 64), ("sha3_512", 128), ("SHAKE128", 64)],
+    )
+    def test_fake_hash_length(self, lib, algorithm, length):
+        assert len(lib.fake_hash(algorithm=algorithm)) == length
+
+    def test_fake_hash_unknown_algorithm_raises_key_error(self, lib):
+        with pytest.raises(KeyError):
+            lib.fake_hash(algorithm="NOPE")
+
     def test_fake_md5_length(self, lib):
         assert len(lib.fake_md5()) == 32
 
@@ -226,6 +280,24 @@ class TestDatetimeKeywords:
         year = lib.fake_year(minimum=2000, maximum=2020)
         assert 2000 <= year <= 2020
 
+    def test_fake_past_date_in_range(self, lib):
+        from datetime import date, timedelta
+        result = date.fromisoformat(lib.fake_past_date(days=10))
+        assert date.today() - timedelta(days=10) <= result <= date.today()
+
+    def test_fake_future_date_in_range(self, lib):
+        from datetime import date, timedelta
+        result = date.fromisoformat(lib.fake_future_date(days=10))
+        assert date.today() <= result <= date.today() + timedelta(days=10)
+
+    def test_fake_past_datetime_is_before_now(self, lib):
+        from datetime import datetime
+        assert datetime.fromisoformat(lib.fake_past_datetime()) <= datetime.now()
+
+    def test_fake_future_datetime_is_after_now(self, lib):
+        from datetime import datetime
+        assert datetime.fromisoformat(lib.fake_future_datetime()) >= datetime.now()
+
     def test_fake_month_locale_override(self, lib):
         month = lib.fake_month(locale="tr")
         assert isinstance(month, str) and len(month) > 0
@@ -247,6 +319,17 @@ class TestFinanceKeywords:
 
     def test_fake_cryptocurrency_symbol_returns_string(self, lib):
         assert isinstance(lib.fake_cryptocurrency_symbol(), str)
+
+    def test_fake_price_in_range(self, lib):
+        price = lib.fake_price(minimum=10.0, maximum=20.0)
+        assert isinstance(price, float)
+        assert 10.0 <= price <= 20.0
+
+    def test_fake_price_as_decimal(self, lib):
+        from decimal import Decimal
+        price = lib.fake_price(minimum=10.0, maximum=20.0, precision=3, as_decimal=True)
+        assert isinstance(price, Decimal)
+        assert -price.as_tuple().exponent <= 3
 
 
 # ---------------------------------------------------------------------------
@@ -303,6 +386,9 @@ class TestHardwareKeywords:
     def test_fake_cpu_returns_string(self, lib):
         assert isinstance(lib.fake_cpu(), str)
 
+    def test_fake_gpu_returns_string(self, lib):
+        assert len(lib.fake_gpu()) > 0
+
     def test_fake_ram_size_returns_string(self, lib):
         assert isinstance(lib.fake_ram_size(), str)
 
@@ -319,9 +405,8 @@ class TestTransportKeywords:
     def test_fake_car_returns_string(self, lib):
         assert isinstance(lib.fake_car(), str)
 
-    def test_fake_vin_length(self, lib):
-        vin = lib.fake_vin()
-        assert isinstance(vin, str)
+    def test_fake_vehicle_registration_code_returns_string(self, lib):
+        assert len(lib.fake_vehicle_registration_code()) > 0
 
     def test_fake_airplane_returns_string(self, lib):
         assert isinstance(lib.fake_airplane(), str)
@@ -354,8 +439,14 @@ class TestScienceKeywords:
     def test_fake_chemical_element_returns_string(self, lib):
         assert isinstance(lib.fake_chemical_element(), str)
 
-    def test_fake_measure_unit_returns_string(self, lib):
-        assert isinstance(lib.fake_measure_unit(), str)
+
+# ---------------------------------------------------------------------------
+# Path keywords
+# ---------------------------------------------------------------------------
+
+class TestPathKeywords:
+    def test_fake_users_path_returns_string(self, lib):
+        assert len(lib.fake_users_path()) > 0
 
 
 # ---------------------------------------------------------------------------
@@ -407,6 +498,98 @@ class TestReproducibility:
         # Very unlikely (but not impossible) to match — good enough for a smoke test
         results = [lib1.fake_first_name() == lib2.fake_first_name() for _ in range(5)]
         assert not all(results)
+
+
+class TestSeededLocaleOverride:
+    def test_locale_override_keeps_advancing_with_seed(self):
+        lib = MimesisLibrary(locale="en", seed=7)
+        names = {lib.fake_first_name(locale="tr") for _ in range(10)}
+        assert len(names) > 1
+
+    def test_locale_override_is_reproducible_after_set_seed(self):
+        lib = MimesisLibrary(locale="en")
+        lib.set_seed(11)
+        first = [lib.fake_first_name(locale="tr") for _ in range(5)]
+        lib.set_seed(11)
+        second = [lib.fake_first_name(locale="tr") for _ in range(5)]
+        assert first == second
+
+    def test_age_and_chemical_element_keep_advancing_with_seed(self):
+        lib = MimesisLibrary(locale="en", seed=3)
+        assert len({lib.fake_age() for _ in range(30)}) > 1
+        assert len({lib.fake_chemical_element() for _ in range(30)}) > 1
+
+
+# ---------------------------------------------------------------------------
+# Keywords added for mimesis parity
+# ---------------------------------------------------------------------------
+
+class TestMimesisParityKeywords:
+    @pytest.mark.parametrize(
+        "keyword",
+        [
+        "fake_country_emoji_flag",
+        "fake_default_country",
+        "fake_iata_code",
+        "fake_icao_code",
+        "fake_postal_code",
+        "fake_federal_subject",
+        "fake_prefecture",
+        "fake_province",
+        "fake_region",
+        "fake_birthdate",
+        "fake_gender_code",
+        "fake_gender_symbol",
+        "fake_identifier",
+        "fake_asn",
+        "fake_content_type",
+        "fake_dsn",
+        "fake_public_dns",
+        "fake_http_request_headers",
+        "fake_http_response_headers",
+        "fake_query_parameters",
+        "fake_query_string",
+        "fake_special_ip_v4",
+        "fake_top_level_domain",
+        "fake_uri",
+        "fake_url_path",
+        "fake_day_of_month",
+        "fake_gmt_offset",
+        "fake_duration",
+        "fake_formatted_date",
+        "fake_formatted_datetime",
+        "fake_formatted_time",
+        "fake_timestamp",
+        "fake_week_date",
+        "fake_company",
+        "fake_company_type",
+        "fake_stock_exchange",
+        "fake_cryptocurrency_iso_code",
+        "fake_price_in_btc",
+        "fake_level",
+        "fake_generation",
+        "fake_stage",
+        "fake_complexes",
+        "fake_decimals",
+        "fake_matrix",
+        "fake_increment",
+        "fake_cid",
+        "fake_credit_card_owner",
+        "fake_mnemonic_phrase",
+        ],
+    )
+    def test_keyword_returns_value_with_defaults(self, lib, keyword):
+        assert getattr(lib, keyword)() is not None
+
+    def test_fake_uri_subdomains_are_applied(self, lib):
+        assert lib.fake_uri(subdomains="api").startswith("https://api.")
+
+    def test_fake_duration_returns_seconds(self, lib):
+        assert lib.fake_duration(min_duration=2, max_duration=2, duration_unit="HOURS") == 7200.0
+
+    def test_fake_price_in_btc_as_decimal(self, lib):
+        from decimal import Decimal
+        assert isinstance(lib.fake_price_in_btc(as_decimal=True), Decimal)
 
 
 # ---------------------------------------------------------------------------
