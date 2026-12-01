@@ -53,9 +53,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/robotframework-mimesislibrary"
-Repository = "https://github.com/your-org/robotframework-mimesislibrary"
-"Bug Tracker" = "https://github.com/your-org/robotframework-mimesislibrary/issues"
+Homepage = "https://github.com/sinanerdinc/robotframework-mimesislibrary"
+Repository = "https://github.com/sinanerdinc/robotframework-mimesislibrary"
+"Bug Tracker" = "https://github.com/sinanerdinc/robotframework-mimesislibrary/issues"
 Documentation = "https://robotframework-mimesislibrary.sinanerdinc.com/"
 
 [tool.hatch.version]

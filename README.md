@@ -112,7 +112,7 @@ python -m robot.libdoc MimesisLibrary docs/index.html
 ## Development Setup
 
 ```bash
-git clone https://github.com/your-org/robotframework-mimesislibrary
+git clone https://github.com/sinanerdinc/robotframework-mimesislibrary
 cd robotframework-mimesislibrary
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
